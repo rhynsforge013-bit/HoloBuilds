@@ -10,8 +10,8 @@ android {
 		applicationId "com.rhynsforge.holobuilds"
 		minSdk 29
 		targetSdk 34
-		versionCode (project.findProperty("buildNumber") ?: "1").toInteger()
-		versionName project.findProperty("versionName") ?: "dev"
+		versionCode (project.findProperty("buildNumber")?.toString() ?: "1").toInteger()
+		versionName (project.findProperty("versionName")?.toString() ?: "dev")
 		buildConfigField "String", "HOLOBUILDS_URL", '"https://appassets.androidplatform.net/assets/site/index.html"'
 	}
 
