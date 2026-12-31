@@ -44,21 +44,45 @@ main {
 	:root {
 		font-size: 0.875em;
 	}
+	main {
+		position: relative;
+		margin: 8px auto;
+		padding: 8px;
+		width: 100%;
+		height: auto;
+		min-height: calc(100vh - 16px);
+		min-height: calc(100dvh - 16px);
+		max-height: none;
+		overflow: visible;
+	}
 	#responsiveWidthWrapper {
-		width: 95%;
+		width: 100%;
+	}
+	.multiTabCont > label {
+		min-height: 44px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+	#structureFileInputCont input[type="file"] ~ div {
+		width: 100%;
+	}
+	button, select, .buttonlike, input[type="number"], input[type="text"], input[type="color"], input[type="file"]::file-selector-button {
+		min-height: 44px;
 	}
 }
 @media (max-width: 450px) {
 	:root {
-		font-size: 0.8em;
+		font-size: 0.95em;
 		--icon-scale: 1;
 	}
-	main {
-		padding: 2px;
-		width: calc(100% - 5vmin);
-		height: calc(100% - 5vmin);
-	}
 	fieldset {
-		padding: 5px;
+		padding: 8px;
+	}
+	table {
+		max-width: 100%;
+	}
+	td {
+		padding: 3px 2px;
 	}
 }

@@ -61,12 +61,40 @@ export function concatenateFiles(files, name) {
  * @param {String} [filename]
  */
 export function downloadFile(file, filename = file.name) {
+	if(window.HoloBuildsAndroid) {
+		downloadFileThroughAndroid(file, filename).catch(error => console.error("Failed to save file in HoloBuilds:", error));
+		return;
+	}
 	let a = document.createElement("a");
 	let objectURL = URL.createObjectURL(file);
 	a.href = objectURL;
 	a.download = filename;
+	a.hidden = true;
+	document.body.append(a);
 	a.click();
-	URL.revokeObjectURL(objectURL);
+	a.remove();
+	setTimeout(() => URL.revokeObjectURL(objectURL), 1000);
+}
+
+async function downloadFileThroughAndroid(file, filename) {
+	let bridge = window.HoloBuildsAndroid;
+	if(!bridge.beginDownload(filename, file.type || "application/octet-stream")) {
+		throw new Error("Android could not start the file download.");
+	}
+	let chunkSize = 256 * 1024;
+	for(let offset = 0; offset < file.size; offset += chunkSize) {
+		let bytes = new Uint8Array(await file.slice(offset, offset + chunkSize).arrayBuffer());
+		let binary = "";
+		for(let i = 0; i < bytes.length; i++) {
+			binary += String.fromCharCode(bytes[i]);
+		}
+		if(!bridge.writeDownloadChunk(btoa(binary))) {
+			throw new Error("Android could not write the file.");
+		}
+	}
+	if(!bridge.finishDownload()) {
+		throw new Error("Android could not finish saving the file.");
+	}
 }
 
 /**

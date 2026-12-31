@@ -61,6 +61,11 @@ declare global {
 	}
 	interface Window {
 		launchQueue: LaunchQueue;
+		HoloBuildsAndroid?: {
+			beginDownload(filename: string, mimeType: string): boolean;
+			writeDownloadChunk(base64: string): boolean;
+			finishDownload(): boolean;
+		};
 	}
 	interface LaunchQueue {
 		setConsumer(consumer: (params: LaunchParams) => any): void;

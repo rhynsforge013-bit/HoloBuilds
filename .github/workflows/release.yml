@@ -1,0 +1,72 @@
+name: Build and Release HoloBuilds
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+jobs:
+  build:
+    name: Build web app and Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          cache: npm
+      - name: Install Node dependencies
+        run: npm ci
+      - name: Type-check
+        run: npm run check
+      - name: Build web app
+        run: npm run build -w pipeline -- --version="$GITHUB_REF_NAME"
+      - name: Package web app
+        run: zip -qr HoloBuilds-web.zip dist/
+      - name: Bundle web app into Android app
+        run: |
+          mkdir -p android/app/src/main/assets/site
+          cp -a dist/. android/app/src/main/assets/site/
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+      - name: Build Android APK
+        run: |
+          gradle -p android assembleDebug -PversionName="$GITHUB_REF_NAME" -PbuildNumber="$GITHUB_RUN_NUMBER"
+          cp android/app/build/outputs/apk/debug/app-debug.apk "HoloBuilds-${GITHUB_REF_NAME}.apk"
+      - name: Upload release files
+        uses: actions/upload-artifact@v7.0.1
+        with:
+          name: release-files
+          path: |
+            HoloBuilds-web.zip
+            HoloBuilds-${{ github.ref_name }}.apk
+          if-no-files-found: error
+  release:
+    name: Publish GitHub release
+    needs: build
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download release files
+        uses: actions/download-artifact@v7.0.1
+        with:
+          name: release-files
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            HoloBuilds-web.zip \
+            "HoloBuilds-${GITHUB_REF_NAME}.apk" \
+            --title "HoloBuilds $GITHUB_REF_NAME" \
+            --generate-notes

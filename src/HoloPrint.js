@@ -309,14 +309,29 @@ export async function makePack(structureFiles, partialConfig, resourcePackStack 
 		entityManager.addAnimation("hologram.offset", "animation.holoprint.hologram.offset");
 		delete hologramAnimations["animations"]["animation.holoprint.hologram.coordinate_lock"];
 	}
-	entityManager.addAnimation("hologram.spawn", "animation.holoprint.hologram.spawn");
+	if(config.SPAWN_ANIMATION_ENABLED) {
+		entityManager.addAnimation("hologram.spawn", "animation.holoprint.hologram.spawn");
+		entityManager.addAnimation("controller.hologram.spawn_animation", "controller.animation.holoprint.hologram.spawn_animation");
+	} else {
+		delete hologramAnimations["animations"]["animation.holoprint.hologram.spawn"];
+		delete hologramAnimationControllers["animation_controllers"]["controller.animation.holoprint.hologram.spawn_animation"];
+	}
 	entityManager.addAnimation("hologram.wrong_block_overlay", "animation.holoprint.hologram.wrong_block_overlay");
-	entityManager.addAnimation("controller.hologram.spawn_animation", "controller.animation.holoprint.hologram.spawn_animation");
 	entityManager.addAnimation("controller.hologram.layers", "controller.animation.holoprint.hologram.layers");
 	entityManager.addAnimation("controller.hologram.bounding_box", "controller.animation.holoprint.hologram.bounding_box");
 	entityManager.addAnimation("controller.hologram.block_validation", "controller.animation.holoprint.hologram.block_validation");
 	entityManager.addAnimation("controller.hologram.saving_backup_particles", "controller.animation.holoprint.hologram.saving_backup_particles");
-	entityManager.addAnimateScript("hologram.align", config.COORDINATE_LOCK? "hologram.coordinate_lock" : "hologram.offset", "hologram.wrong_block_overlay", "controller.hologram.spawn_animation", "controller.hologram.layers", "controller.hologram.bounding_box", "controller.hologram.block_validation", "controller.hologram.saving_backup_particles");
+	let hologramAnimationsToPlay = [
+		"hologram.align",
+		config.COORDINATE_LOCK? "hologram.coordinate_lock" : "hologram.offset",
+		"hologram.wrong_block_overlay",
+		...(config.SPAWN_ANIMATION_ENABLED? ["controller.hologram.spawn_animation"] : []),
+		"controller.hologram.layers",
+		"controller.hologram.bounding_box",
+		"controller.hologram.block_validation",
+		"controller.hologram.saving_backup_particles"
+	];
+	entityManager.addAnimateScript(...hologramAnimationsToPlay);
 	entityManager.setShouldUpdateBonesAndEffectsOffscreen(true); // makes backups work when offscreen (from my testing it helps a bit). this also makes it render when you're facing away, removing the need for visible_bounds_width/visible_bounds_height in the geometry file. (when should_update_effects_offscreen is set, it renders when facing away, but doesn't seem to have access to v. variables.)
 	
 	let initializeScriptBaseConstants = {
@@ -673,7 +688,7 @@ export function addDefaultConfig(config) {
 			TEXTURE_OUTLINE_WIDTH: 0.25, // pixels, x ∈ [0, 1], x ∈ 2^ℝ
 			TEXTURE_OUTLINE_COLOR: "#00F",
 			TEXTURE_OUTLINE_OPACITY: 0.65,
-			SPAWN_ANIMATION_ENABLED: true,
+			SPAWN_ANIMATION_ENABLED: false,
 			SPAWN_ANIMATION_LENGTH: 0.4, // in seconds
 			PLAYER_CONTROLS_ENABLED: true,
 			CONTROLS: {},

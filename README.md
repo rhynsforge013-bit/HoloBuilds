@@ -19,8 +19,12 @@ HoloPrint is a web app that converts MCBE structure files into resource packs sh
 ![Pack generation screen](images/packGenerationScreen.png)
 3. Generate and download your resource pack (`.mcpack`).  
 ![Resource pack active](images/resourcePackActive.png)
-4. Apply your resource pack and place an armour stand in your world.  
+4. Apply your resource pack and place an armour stand in your world. Spawn animation is off by default so the hologram appears immediately; you can enable it in settings if you prefer the effect.
+
 ![Placing armour stand](images/placingArmourStand.gif)
+
+### Android phone app
+HoloBuilds releases include an Android APK and a ZIP of the web app. The APK bundles the app UI but needs an internet connection for libraries and Minecraft data. It saves generated files to your phone's Downloads folder, then offers to open `.mcpack` files with Minecraft. Install the APK from the [latest release](https://github.com/rhynsforge013-bit/HoloBuilds/releases/latest); Android may ask you to allow installs from your browser or file manager. APKs are debug-signed, so uninstall an older build before installing a newer release.
 
 ### Hologram controls ([Wiki](https://holoprint-mc.github.io/wiki/hologram-controls))
 - Toggle rendering: Brick  

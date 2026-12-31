@@ -36,6 +36,9 @@ test(async page => {
 			totalTime += await page.evaluate(async (structureFileName, structureFileContent, browserEngine) => {
 				/** @type {typeof import("../../src/HoloPrint.js")} */
 				const HoloPrint = await import("../index.js"); // testing workflow makes index.js export everything from HoloPrint.js
+				if(HoloPrint.addDefaultConfig({}).SPAWN_ANIMATION_ENABLED) {
+					throw new Error("Spawn animation should be disabled by default.");
+				}
 				
 				console.group(`Testing ${structureFileName}...`);
 				let structureFileBinaryData = atob(structureFileContent);
@@ -52,6 +55,24 @@ test(async page => {
 					SHOW_PREVIEW_SKYBOX: false,
 					SHOW_PREVIEW_WIDGETS: false
 				}, undefined, previewCont);
+				if(pack.type != "application/mcpack" || !pack.name.endsWith(".mcpack")) {
+					throw new Error(`Unexpected resource pack export: ${pack.name} (${pack.type})`);
+				}
+				let { BlobReader, BlobWriter, ZipReader } = await import("@zip.js/zip.js");
+				let packReader = new ZipReader(new BlobReader(pack));
+				try {
+					let files = await packReader.getEntries();
+					let animationEntry = files.find(({ filename }) => filename == "animations/holoprint.hologram.animation.json");
+					let controllerEntry = files.find(({ filename }) => filename == "animation_controllers/holoprint.hologram.animation_controllers.json");
+					if(animationEntry && (await animationEntry.getData(new BlobWriter())).text().then(text => text.includes("animation.holoprint.hologram.spawn"))) {
+						throw new Error("Spawn animation should be omitted when animation is disabled.");
+					}
+					if(controllerEntry && (await controllerEntry.getData(new BlobWriter())).text().then(text => text.includes("controller.animation.holoprint.hologram.spawn_animation"))) {
+						throw new Error("Spawn animation controller should be omitted when animation is disabled.");
+					}
+				} finally {
+					await packReader.close();
+				}
 				let elapsedTime = performance.now() - startTime;
 				if(browserEngine == "chrome") {
 					await Promise.all((await previews ?? []).map(async previewRenderer => {
