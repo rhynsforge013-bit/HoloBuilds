@@ -23,8 +23,8 @@ HoloPrint is a web app that converts MCBE structure files into resource packs sh
 
 ![Placing armour stand](images/placingArmourStand.gif)
 
-### Android phone app
-HoloBuilds releases include an Android APK and a ZIP of the web app. The APK bundles the app UI but needs an internet connection for libraries and Minecraft data. It saves generated files to your phone's Downloads folder, then offers to open `.mcpack` files with Minecraft. Install the APK from the [latest release](https://github.com/rhynsforge013-bit/HoloBuilds/releases/latest); Android may ask you to allow installs from your browser or file manager. APKs are debug-signed, so uninstall an older build before installing a newer release.
+### Open HoloBuilds in Chrome
+HoloBuilds is a web app; open it in Chrome at https://rhynsforge013-bit.github.io/HoloBuilds/. The site is built and deployed from this repository with GitHub Actions. If the site has not been enabled yet, open the repository's **Settings → Pages**, choose **GitHub Actions** as the build and deployment source, and save. The next push to `main` will deploy it. On a phone, you can use Chrome's **Add to Home screen** option.
 
 ### Hologram controls ([Wiki](https://holoprint-mc.github.io/wiki/hologram-controls))
 - Toggle rendering: Brick  

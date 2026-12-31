@@ -3,6 +3,3 @@ dist
 tests/completedPacks
 tests/screenshots
 tests/glbModels
-android/.gradle
-android/**/build
-android/local.properties
