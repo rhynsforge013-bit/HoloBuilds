@@ -58,7 +58,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Download release files
-        uses: actions/download-artifact@v7.0.1
+        uses: actions/download-artifact@v6.0.0
         with:
           name: release-files
       - name: Create GitHub release
