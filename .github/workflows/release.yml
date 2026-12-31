@@ -8,8 +8,6 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
-  pages: write
-  id-token: write
 jobs:
   build:
     name: Build web app
@@ -29,30 +27,32 @@ jobs:
         run: npm run build -w pipeline -- --version="$GITHUB_REF_NAME"
       - name: Package web app
         run: zip -qr HoloBuilds-web.zip dist/
-      - name: Upload site artifact
-        uses: actions/upload-pages-artifact@v5
-        with:
-          path: dist/
-      - name: Upload web ZIP for GitHub release
+      - name: Upload site and release files
         uses: actions/upload-artifact@v7.0.1
         with:
           name: release-files
-          path: HoloBuilds-web.zip
+          path: |
+            dist/
+            HoloBuilds-web.zip
           if-no-files-found: error
   deploy:
-    name: Deploy GitHub Pages site
+    name: Deploy Cloudflare Pages site
     needs: build
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - name: Download built site
+        uses: actions/download-artifact@v6.0.0
+        with:
+          name: release-files
       - name: Deploy site
-        id: deployment
-        uses: actions/deploy-pages@v5
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=holobuilds-rhynsforge013-bit --branch=main
   release:
     name: Publish web app ZIP
-    needs: [build, deploy]
+    needs: build
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
     steps:

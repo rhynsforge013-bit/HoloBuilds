@@ -24,7 +24,9 @@ HoloPrint is a web app that converts MCBE structure files into resource packs sh
 ![Placing armour stand](images/placingArmourStand.gif)
 
 ### Open HoloBuilds in Chrome
-HoloBuilds is a web app; open it in Chrome at https://rhynsforge013-bit.github.io/HoloBuilds/. The site is built and deployed from this repository with GitHub Actions. If the site has not been enabled yet, open the repository's **Settings → Pages**, choose **GitHub Actions** as the build and deployment source, and save. The next push to `main` will deploy it. On a phone, you can use Chrome's **Add to Home screen** option.
+HoloBuilds is a web app; after Cloudflare is configured, open it in Chrome at https://holobuilds-rhynsforge013-bit.pages.dev/. On a phone, use Chrome's **Add to Home screen** option.
+
+To enable automatic deployment, create a Cloudflare Pages project named `holobuilds-rhynsforge013-bit` with `main` as its production branch. Create a Cloudflare API token with **Account → Cloudflare Pages → Edit** permission, then add it and your Cloudflare account ID as the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` Actions secrets in this GitHub repository (**Settings → Secrets and variables → Actions**). Do not put the token in source files or share it in chat. After these one-time steps, pushes to `main` deploy the site automatically.
 
 ### Hologram controls ([Wiki](https://holoprint-mc.github.io/wiki/hologram-controls))
 - Toggle rendering: Brick  
